@@ -180,4 +180,5 @@ cython_debug/
 # project specific files
 output/*
 data/products.db
+data/documents.db
 data/product_code_mapping_INTERNAL.md
