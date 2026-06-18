@@ -1,6 +1,7 @@
 import re
 import pandas as pd
 from sqlalchemy import create_engine
+from sqlalchemy.pool import StaticPool
 from langchain.agents import create_agent
 from langchain.chat_models import init_chat_model
 from langchain_community.agent_toolkits import SQLDatabaseToolkit
@@ -33,7 +34,12 @@ def _build_db() -> SQLDatabase:
     for col in bool_cols:
         df[col] = df[col].apply(lambda v: True if str(v).strip().lower() == 'x' else False)
 
-    engine = create_engine("sqlite:///:memory:", echo=False)
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+        echo=False,
+    )
     df.to_sql('products', con=engine, index=False, if_exists='replace')
     return SQLDatabase(engine)
 

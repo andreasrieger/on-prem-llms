@@ -2,20 +2,22 @@
 
 Utilities for running LLMs on-premises with RAG (Retrieval-Augmented Generation) and SQL agent capabilities.
 
+> **Note:** This is a basic proof-of-concept implementation. Both agents run as single-turn question–answer loops — there is no conversation history or context carried between turns.
+
 ## Overview
 
 This project provides tools for building AI agents that run entirely on-premises using Ollama, Qdrant vector store, and LangChain. It includes two main agent types:
 
 - **RAG Agent**: Query documents using vector similarity search and LLM-powered question answering
-- **SQL Agent**: Interact with SQL databases through natural language queries
+- **SQL Agent**: Interact with a product database through natural language queries
 
 ## Features
 
 - Fully on-premises deployment with local LLM models (via Ollama)
-- Document processing and vector storage with Qdrant
+- Document processing and vector storage with Qdrant (in-memory)
 - LangChain-based agent orchestration
-- SQLite database integration
-- PDF document processing
+- In-memory SQLite database loaded from a CSV seed file at startup
+- PDF document processing and chunking at runtime
 - Semantic search capabilities
 
 ## Installation
@@ -54,29 +56,29 @@ ollama pull ministral-3
 
 ### RAG Agent
 
-Query documents using semantic search and LLM-powered answers:
+Query a PDF document using semantic search and LLM-powered answers:
 
 ```bash
 python rag_agent.py
 ```
 
 The RAG agent:
-- Loads document chunks from a SQLite database
-- Creates vector embeddings using Ollama
-- Stores vectors in Qdrant (in-memory)
-- Retrieves relevant context for user queries
-- Generates answers with source citations
+- Loads and chunks the seed PDF (`data/20200101-NeurIPS-Language_Models_are_few_shot_learners.pdf`) at startup
+- Creates vector embeddings using Ollama (`nomic-embed-text`)
+- Stores vectors in an in-memory Qdrant collection
+- Retrieves relevant context for each user query
+- Generates answers with source and page citations
 
 ### SQL Agent
 
-Query SQL databases using natural language:
+Query the products database using natural language:
 
 ```bash
 python sql_agent.py
 ```
 
 The SQL agent:
-- Connects to a SQLite database
+- Loads `data/products_seed.csv` into an in-memory SQLite database at startup
 - Translates natural language to SQL queries
 - Executes queries safely (read-only)
 - Returns results in natural language
@@ -97,7 +99,9 @@ on-prem-llms/
 │   └── userinput.py        # User input handling
 ├── rag_agent.py            # RAG agent implementation
 ├── sql_agent.py            # SQL agent implementation
-├── data/                   # Data storage directory
+├── data/
+│   ├── products_seed.csv   # Product data (loaded at runtime)
+│   └── 20200101-NeurIPS-Language_Models_are_few_shot_learners.pdf
 ├── notebooks/              # Jupyter notebooks
 ├── pyproject.toml          # Package configuration
 └── requirements.txt        # Python dependencies
@@ -113,13 +117,14 @@ Core dependencies include:
 - `pandas` - Data manipulation
 - `SQLAlchemy` - SQL toolkit
 - `pypdf` - PDF processing
+- `langchain-text-splitters` - Text chunking
 
 ## Configuration
 
 The project uses:
 - **Embedding model**: `nomic-embed-text` (768-dimensional vectors)
 - **Chat model**: `ministral-3` (temperature: 0.0)
-- **Vector store**: Qdrant (in-memory mode)
+- **Vector store**: Qdrant (in-memory)
 - **Distance metric**: Cosine similarity
 
 ## License
@@ -129,7 +134,3 @@ MIT License
 ## Author
 
 Andreas Rieger (dev@rieger.digital)
-
----
-
-*This README was generated with AI assistance.*
